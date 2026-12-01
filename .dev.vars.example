@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development (never commit .dev.vars)
+DEEPGRAM_API_KEY=your-deepgram-key
+DEEPSEEK_API_KEY=your-deepseek-key
+HOST_PASSCODE=pick-a-passcode-for-hosts

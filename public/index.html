@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speaking Club · AI Talent Hub</title>
+  <meta name="description" content="Meeting reports from the AITH English Speaking Club: vocabulary, materials, feedback and ideas for next time.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;650;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">SC</span>
+        <span><span class="brand-name">Speaking Club</span><span class="brand-sub">AI Talent Hub</span></span>
+      </a>
+      <a class="btn btn-primary" href="/new.html" id="new-btn">New report</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="report-head">
+      <p class="eyebrow"><span class="dot"></span>Your AI club member</p>
+      <h1>Every meeting, a little more English to keep.</h1>
+      <p class="lede muted">After each meeting the assistant reads the conversation and shares the words worth keeping, things to read or watch, personal language notes, and ideas for what to talk about next.</p>
+    </section>
+
+    <section class="block">
+      <div class="section-head">
+        <h2>Meetings</h2>
+        <span class="eyebrow" id="count"></span>
+      </div>
+      <div id="meetings" aria-busy="true">
+        <div class="skeleton line"></div><div class="skeleton line"></div><div class="skeleton line"></div>
+      </div>
+    </section>
+
+    <section class="block" id="ideas-block" hidden>
+      <div class="section-head">
+        <h2>Topic ideas so far</h2>
+        <span class="eyebrow">From past meetings</span>
+      </div>
+      <ul class="points" id="ideas"></ul>
+    </section>
+  </main>
+
+  <footer class="site-foot wrap">
+    Made by the AITH Speaking Club team · Transcription by Deepgram · Analysis by DeepSeek. AI notes can be wrong; treat them as suggestions.
+  </footer>
+
+  <script type="module">
+    import { api, esc, formatDate } from "/js/app.js";
+
+    const box = document.getElementById("meetings");
+    try {
+      const { meetings } = await api("meetings");
+      box.removeAttribute("aria-busy");
+      document.getElementById("count").textContent = meetings.length ? `${meetings.length} so far` : "";
+
+      if (!meetings.length) {
+        box.innerHTML = `<div class="empty stack" style="--gap:12px">
+          <h3>No reports yet</h3>
+          <p class="muted">After the first meeting, the host uploads the recording and the report appears here.</p>
+          <div><a class="btn btn-secondary" href="/new.html">Create the first report</a></div>
+        </div>`;
+      } else {
+        box.innerHTML = `<ul class="meeting-list">${meetings.map((m) => `
+          <li><a class="meeting-row" href="/m.html?id=${encodeURIComponent(m.id)}">
+            <span class="meeting-date">${esc(formatDate(m.date))}</span>
+            <span>
+              <span class="meeting-title">${esc(m.title || m.topic)}</span><br>
+              <span class="muted small">${esc(m.topic)}${m.host ? ` · hosted by ${esc(m.host)}` : ""} · ${m.speakers.length} people</span>
+            </span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a></li>`).join("")}</ul>`;
+
+        const ideas = meetings.flatMap((m) => (m.next_topics || []).map((t) => ({ ...t, from: m.topic })));
+        if (ideas.length) {
+          document.getElementById("ideas-block").hidden = false;
+          document.getElementById("ideas").innerHTML = ideas.slice(0, 12).map((t) =>
+            `<li><strong>${esc(t.title)}</strong> <span class="muted">— ${esc(t.hook)}</span></li>`).join("");
+        }
+      }
+    } catch (e) {
+      box.removeAttribute("aria-busy");
+      box.innerHTML = `<p class="notice error">Couldn't load meetings: ${esc(e.message)} Refresh the page to try again.</p>`;
+    }
+  </script>
+</body>
+</html>

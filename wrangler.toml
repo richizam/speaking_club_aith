@@ -1,0 +1,12 @@
+name = "aith-speaking-club"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aith-speaking-club"
+database_id = "REPLACE_AFTER_wrangler_d1_create"
+
+[vars]
+DEEPSEEK_MODEL = "deepseek-chat"
+DEEPGRAM_MODEL = "nova-3"
