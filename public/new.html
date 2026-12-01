@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>New report · Speaking Club</title>
+  <title>Add a meeting · Speaking Club</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,17 +28,17 @@
     </ol>
 
     <div id="locked" class="empty stack" style="--gap:10px" hidden>
-      <span class="tile tone-yellow"><i data-icon="lock"></i></span>
-      <h3>Only hosts can create reports</h3>
-      <p class="muted">Enter the host passcode to continue.</p>
+      <i data-sticker="lock" data-tone="yellow"></i>
+      <h3>This part is for hosts</h3>
+      <p class="muted">You need the host passcode to add a meeting.</p>
       <div><button class="btn btn-primary" id="unlock">Enter passcode</button></div>
     </div>
 
     <!-- Step 1 -->
     <form id="step1" class="stack" style="--gap:24px" hidden novalidate>
       <div class="stack" style="--gap:8px">
-        <h1>How did it go?</h1>
-        <p class="muted">Tell the assistant about the meeting and give it the conversation. It takes about a minute.</p>
+        <h1>Add a meeting</h1>
+        <p class="muted">Fill in the basics and upload the recording. The notes take about a minute.</p>
       </div>
       <div class="form-card stack" style="--gap:20px">
 
@@ -58,40 +58,40 @@
       </div>
       <div class="field">
         <label for="agenda">Agenda or notes <span class="muted">(optional)</span></label>
-        <textarea id="agenda" rows="3" placeholder="Questions you prepared, games you played — helps the assistant understand the context"></textarea>
+        <textarea id="agenda" rows="3" placeholder="Questions you prepared, games you played. Helps the AI understand what was going on."></textarea>
       </div>
 
       </div>
 
       <div class="form-card stack" style="--gap:14px">
         <div class="section-head" style="margin:0">
-          <span class="tile tone-blue"><i data-icon="chat"></i></span>
-          <h2 style="font-size:1.25rem">The conversation</h2>
+          <i data-sticker="talk" data-tone="blue"></i>
+          <h2 style="font-size:1.25rem">Recording</h2>
           <span class="aside"></span>
-          <div class="segmented" role="tablist" aria-label="Conversation source">
-            <button type="button" role="tab" id="tab-audio" aria-selected="true" aria-controls="pane-audio"><i data-icon="wave" data-size="18"></i>Recording</button>
-            <button type="button" role="tab" id="tab-text" aria-selected="false" aria-controls="pane-text"><i data-icon="doc" data-size="18"></i>Transcript</button>
+          <div class="segmented" role="tablist" aria-label="How to add the conversation">
+            <button type="button" role="tab" id="tab-audio" aria-selected="true" aria-controls="pane-audio"><i data-icon="wave" data-size="18"></i>Audio file</button>
+            <button type="button" role="tab" id="tab-text" aria-selected="false" aria-controls="pane-text"><i data-icon="doc" data-size="18"></i>Paste text</button>
           </div>
         </div>
 
         <div id="pane-audio" role="tabpanel" aria-labelledby="tab-audio" class="stack" style="--gap:12px">
           <label class="drop" id="drop">
             <input type="file" id="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.webm,.mp4">
-            <span class="tile tone-orange"><i data-icon="upload"></i></span>
-            <strong id="drop-title">Choose the meeting recording</strong>
-            <span class="muted small" id="drop-hint">or drop it here · audio-only m4a or mp3 works best · up to 100 MB</span>
+            <i data-sticker="tape" data-tone="orange"></i>
+            <strong id="drop-title">Choose the recording</strong>
+            <span class="muted small" id="drop-hint">or drag it here. Audio only (m4a or mp3) works best, up to 100 MB.</span>
           </label>
-          <p class="notice"><i data-icon="notes" data-size="20"></i><span>In Zoom, recordings come with an audio-only <code>.m4a</code> file. In Telemost, download the recording and use it as is if it's under 100 MB.</span></p>
+          <p class="notice"><i data-icon="notes" data-size="20"></i><span>Zoom saves a separate audio file (.m4a) next to the video, so use that one. From Telemost, the downloaded recording is fine if it's under 100 MB.</span></p>
         </div>
 
         <div id="pane-text" role="tabpanel" aria-labelledby="tab-text" hidden class="field">
-          <label for="transcript">Paste the transcript</label>
+          <label for="transcript">Transcript</label>
           <textarea id="transcript" rows="10" placeholder="Anna: I think AI could plan my weekend, but…&#10;Said: Really? I'd never trust it with…"></textarea>
-          <span class="hint">Works with Zoom .vtt files and "Name: text" lines.</span>
+          <span class="hint">Zoom .vtt files work, and so does plain text with one "Name: what they said" per line.</span>
         </div>
       </div>
 
-      <p class="notice" style="background:var(--yellow-t)"><i data-icon="people" data-size="20"></i><span>Before recording, make sure everyone in the meeting agrees. The audio is sent for transcription and is not stored; the transcript and personal notes are visible only to hosts.</span></p>
+      <p class="notice" style="background:var(--yellow-t)"><i data-icon="people" data-size="20"></i><span>Ask everyone before you hit record. We don't keep the audio, and only hosts can see the transcript and personal tips.</span></p>
       <p class="notice error" id="err1" role="alert" hidden></p>
 
       <div class="btn-row">
@@ -107,13 +107,13 @@
     <!-- Step 2 -->
     <section id="step2" class="stack" style="--gap:24px" hidden>
       <div class="stack" style="--gap:8px">
-        <h1>Who said what?</h1>
-        <p class="muted">The assistant hears voices, not names. Type each person's name. Give two voices the same name to merge them. Name a voice “Skip” to leave it out (for example, a video someone played).</p>
+        <h1>Who's who?</h1>
+        <p class="muted">The AI can tell voices apart but doesn't know names. Type a name for each voice. If one person shows up twice, give both the same name. To leave a voice out (say, a video someone played), call it Skip.</p>
       </div>
       <div id="speakers" class="stack" style="--gap:12px"></div>
       <p class="notice error" id="err2" role="alert" hidden></p>
       <div class="btn-row">
-        <button class="btn btn-primary" id="generate"><i data-icon="spark"></i>Create report</button>
+        <button class="btn btn-primary" id="generate"><i data-icon="spark"></i>Write the notes</button>
         <button class="btn btn-plain" id="back2"><i data-icon="back"></i>Back</button>
       </div>
     </section>
@@ -121,13 +121,13 @@
     <!-- Step 3 -->
     <section id="step3" class="stack" style="--gap:24px" hidden>
       <div class="stack" style="--gap:8px">
-        <h1>Listening back…</h1>
-        <p class="muted">Usually takes 30–60 seconds. Keep this tab open.</p>
+        <h1>Writing the notes…</h1>
+        <p class="muted">Usually under a minute. Don't close this tab.</p>
       </div>
       <ul class="progress" aria-live="polite">
-        <li class="done"><span class="dots"><i></i><i></i><i></i></span>Conversation transcribed</li>
-        <li class="active" id="p-report"><span class="dots"><i></i><i></i><i></i></span>Picking words, phrases and things to watch</li>
-        <li class="active" id="p-feedback"><span class="dots"><i></i><i></i><i></i></span>Writing friendly language notes</li>
+        <li class="done"><span class="dots"><i></i><i></i><i></i></span>Transcript ready</li>
+        <li class="active" id="p-report"><span class="dots"><i></i><i></i><i></i></span>Picking out words and phrases</li>
+        <li class="active" id="p-feedback"><span class="dots"><i></i><i></i><i></i></span>Writing personal tips</li>
       </ul>
       <p class="notice error" id="err3" role="alert" hidden></p>
       <div class="btn-row" id="retry-row" hidden>

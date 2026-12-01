@@ -1,8 +1,11 @@
 // Shared helpers for every page.
 import { logo, hydrateIcons, icon } from "/js/icons.js";
+import { sticker, wobbleDefs } from "/js/stickers.js";
 
 // Header logo + <i data-icon> placeholders on every page.
 document.querySelectorAll(".brand").forEach((b) => b.insertAdjacentHTML("afterbegin", logo));
+document.body.insertAdjacentHTML("afterbegin", wobbleDefs);
+document.querySelectorAll("[data-sticker]").forEach((el) => { el.outerHTML = sticker(el.dataset.sticker, el.dataset.tone); });
 hydrateIcons();
 const KEY = "aith-host-passcode";
 
@@ -41,14 +44,14 @@ export function askPasscode() {
       dlg.id = "passcode-dialog";
       dlg.innerHTML = `
         <form method="dialog" class="stack" style="--gap:16px">
-          <span class="tile tone-yellow">${icon("lock")}</span>
-          <h2>Host access</h2>
-          <p class="muted small">Creating reports uses the club's API credits, so it is limited to hosts. Ask Ricardo for the passcode.</p>
+          ${sticker("lock", "yellow")}
+          <h2>Host passcode</h2>
+          <p class="muted small">Only hosts can add meetings, since each one uses a bit of our API budget. Ask Ricardo for the code.</p>
           <div class="field">
             <label for="pc-input">Passcode</label>
             <input id="pc-input" type="password" autocomplete="current-password" required>
           </div>
-          <p class="notice error" id="pc-error" hidden>That passcode is not right. Check it and try again.</p>
+          <p class="notice error" id="pc-error" hidden>That code didn't work. Check it and try again.</p>
           <div class="btn-row" style="justify-content:flex-end">
             <button class="btn btn-plain" value="cancel" formnovalidate>Cancel</button>
             <button class="btn btn-primary" value="ok">Unlock</button>

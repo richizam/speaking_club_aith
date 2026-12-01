@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Speaking Club · AI Talent Hub</title>
-  <meta name="description" content="Meeting reports from the AITH English Speaking Club: vocabulary, materials, feedback and ideas for next time.">
+  <meta name="description" content="Notes from the AITH English Speaking Club: new words, things to watch and topics for next time.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,24 +17,23 @@
       <a class="brand" href="/" aria-label="Speaking Club home">
         <span><span class="brand-name">Speaking Club</span><span class="brand-sub">AI Talent Hub · English</span></span>
       </a>
-      <a class="btn btn-secondary" href="/new.html" id="new-btn"><i data-icon="plus"></i>New report</a>
+      <a class="btn btn-secondary" href="/new.html" id="new-btn"><i data-icon="plus"></i>Add a meeting</a>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
       <div>
-        <p class="kicker">Your AI club member</p>
-        <h1 style="margin-top:12px">Talk freely. We'll keep the good words.</h1>
-        <p class="lede">After every meeting the assistant listens back and shares new vocabulary, things to watch, friendly language notes and ideas for next time.</p>
+        <h1>Speaking Club notes</h1>
+        <p class="lede">We meet to chat in English about light, fun topics. After each meeting an AI goes through the recording and writes up the new words, a few things to read or watch, and topics for next time. Everyone who spoke also gets a couple of personal tips.</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="/new.html"><i data-icon="plus"></i>New report</a>
+          <a class="btn btn-primary" href="/new.html"><i data-icon="plus"></i>Add a meeting</a>
           <a class="btn btn-secondary" href="#meetings-title">Past meetings</a>
         </div>
       </div>
       <div class="bubbles" aria-hidden="true">
         <span class="bubble tone-yellow" style="left:2%;top:6%;animation-delay:.05s">Hi everyone!</span>
-        <span class="bubble r tone-blue" style="right:0;top:28%;animation-delay:.2s">Привет!<small>switching to English…</small></span>
+        <span class="bubble r tone-blue" style="right:0;top:28%;animation-delay:.2s">Привет!<small>oops, English please</small></span>
         <span class="bubble tone-mint" style="left:8%;top:52%;animation-delay:.35s">That's a fair point.</span>
         <span class="bubble r tone-pink" style="right:6%;bottom:0;animation-delay:.5s">¡Hola! 👋</span>
       </div>
@@ -42,7 +41,7 @@
 
     <section class="block">
       <div class="section-head">
-        <span class="tile tone-orange"><i data-icon="calendar"></i></span>
+        <i data-sticker="calendar" data-tone="orange"></i>
         <h2 id="meetings-title">Meetings</h2>
         <span class="aside" id="count"></span>
       </div>
@@ -53,35 +52,36 @@
 
     <section class="block" id="ideas-block" hidden>
       <div class="section-head">
-        <span class="tile tone-lilac"><i data-icon="bulb"></i></span>
-        <h2>Topic ideas so far</h2>
-        <span class="aside">From past meetings</span>
+        <i data-sticker="note" data-tone="lilac"></i>
+        <h2>Topic ideas</h2>
+        <span class="aside">suggested after past meetings</span>
       </div>
       <div class="topics" id="ideas"></div>
     </section>
   </main>
 
   <footer class="site-foot wrap">
-    Made with care by the AITH Speaking Club team. Transcripts by Deepgram, notes by DeepSeek — AI can be wrong, so take them as friendly suggestions.
+    Run by the Speaking Club team at AI Talent Hub. Transcription by Deepgram, notes by DeepSeek. The AI gets things wrong sometimes, so double-check anything that looks odd.
   </footer>
 
   <script type="module">
     import { api, esc } from "/js/app.js";
     import { icon } from "/js/icons.js";
+    import { sticker } from "/js/stickers.js";
     import { voiceMap, avatar } from "/js/voices.js";
 
     const box = document.getElementById("meetings");
     try {
       const { meetings } = await api("meetings");
       box.removeAttribute("aria-busy");
-      document.getElementById("count").textContent = meetings.length ? `${meetings.length} so far` : "";
+      document.getElementById("count").textContent = meetings.length ? `${meetings.length} ${meetings.length === 1 ? "meeting" : "meetings"}` : "";
 
       if (!meetings.length) {
         box.innerHTML = `<div class="empty stack" style="--gap:10px">
-          <span class="tile tone-yellow">${icon("chat")}</span>
-          <h3>No reports yet</h3>
-          <p class="muted">After the first meeting, the host uploads the recording and the report shows up here.</p>
-          <div><a class="btn btn-secondary" href="/new.html">${icon("plus")}Create the first report</a></div>
+          ${sticker("talk", "yellow", 64)}
+          <h3>Nothing here yet</h3>
+          <p class="muted">After the first meeting, the host uploads the recording and the notes show up here.</p>
+          <div><a class="btn btn-secondary" href="/new.html">${icon("plus")}Add the first meeting</a></div>
         </div>`;
       } else {
         box.innerHTML = `<ul class="meeting-list">${meetings.map((m) => {
@@ -106,7 +106,7 @@
       }
     } catch (e) {
       box.removeAttribute("aria-busy");
-      box.innerHTML = `<p class="notice error">${icon("notes")}<span>Couldn't load meetings: ${esc(e.message)} Refresh the page to try again.</span></p>`;
+      box.innerHTML = `<p class="notice error">${icon("notes")}<span>Couldn't load the meetings. ${esc(e.message)} Try refreshing the page.</span></p>`;
     }
   </script>
 </body>

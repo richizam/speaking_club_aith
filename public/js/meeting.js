@@ -1,6 +1,7 @@
 import { api, esc, formatDate, toast, searchUrl, askPasscode } from "/js/app.js";
 import { toTelegram, feedbackMessage } from "/js/telegram.js";
-import { icon, tile } from "/js/icons.js";
+import { icon } from "/js/icons.js";
+import { sticker } from "/js/stickers.js";
 import { voiceMap, avatar, TYPE_TONE } from "/js/voices.js";
 
 const main = document.getElementById("main");
@@ -9,11 +10,11 @@ const id = params.get("id");
 let m = null;
 
 async function load() {
-  if (!id) return fail("This link is missing the meeting id.");
+  if (!id) return fail("This link is missing part of the address.");
   try {
     m = await api(`meetings/${encodeURIComponent(id)}`);
   } catch (e) {
-    return fail(e.status === 404 ? "This report doesn't exist or was deleted." : e.message);
+    return fail(e.status === 404 ? "Maybe it was deleted, or the link got cut off." : e.message);
   }
   document.title = `${m.report.title || m.topic} · Speaking Club`;
   render();
@@ -21,14 +22,12 @@ async function load() {
 
 function fail(msg) {
   main.removeAttribute("aria-busy");
-  main.innerHTML = `<div class="report-head stack"><span class="tile tone-pink">${icon("chat")}</span><h1>Report not found</h1><p class="muted">${esc(msg)}</p><p><a class="btn btn-secondary" href="/">See all meetings</a></p></div>`;
+  main.innerHTML = `<div class="report-head stack">${sticker("talk", "pink", 64)}<h1>Can't find this meeting</h1><p class="muted">${esc(msg)}</p><p><a class="btn btn-secondary" href="/">All meetings</a></p></div>`;
 }
 
-function section(iconName, tone, title, inner, aside = "") {
-  return `<section class="block"><div class="section-head">${tile(iconName, tone)}<h2>${title}</h2>${aside ? `<span class="aside">${aside}</span>` : ""}</div>${inner}</section>`;
+function section(name, tone, title, inner, aside = "") {
+  return `<section class="block"><div class="section-head">${sticker(name, tone)}<h2>${title}</h2>${aside ? `<span class="aside">${aside}</span>` : ""}</div>${inner}</section>`;
 }
-
-const KIND_ICON = { video: "wave", podcast: "headphones", talk: "wave", book: "doc", article: "doc" };
 
 function render() {
   const r = m.report || {};
@@ -48,7 +47,7 @@ function render() {
   </div>`);
 
   if (r.highlights?.length) {
-    html.push(section("chat", "yellow", "What we talked about", `<ul class="points">${r.highlights.map((h) => {
+    html.push(section("talk", "yellow", "What we talked about", `<ul class="points">${r.highlights.map((h) => {
       const who = h.match(nameRe)?.[1];
       return `<li>${who ? avatar(who, voice(who)) : `<span class="bullet"></span>`}<span>${esc(h)}</span></li>`;
     }).join("")}</ul>`));
@@ -56,7 +55,7 @@ function render() {
 
   if (r.vocabulary?.length) {
     const tilts = [-1.2, 0.8, -0.4, 1.1, -0.9, 0.5];
-    html.push(section("cards", "blue", "Words worth keeping", `<div class="words">${r.vocabulary.map((v, i) => {
+    html.push(section("card", "blue", "New words", `<div class="words">${r.vocabulary.map((v, i) => {
       const tone = TYPE_TONE[(v.type || "").toLowerCase()] || "orange";
       return `<article class="word" style="background:var(--${tone}-t);--tilt:${tilts[i % tilts.length]}deg">
         <div class="word-meta">
@@ -67,28 +66,27 @@ function render() {
         <p>${esc(v.meaning)}</p>
         ${v.example ? `<p class="word-example">“${esc(v.example)}”</p>` : ""}
       </article>`;
-    }).join("")}</div>`, `${r.vocabulary.length} words`));
+    }).join("")}</div>`, `${r.vocabulary.length}`));
   }
 
   if (r.phrases?.length) {
-    html.push(section("quote", "mint", "Handy phrases", `<div class="phrases">${r.phrases.map((p) =>
+    html.push(section("quote", "mint", "Useful phrases", `<div class="phrases">${r.phrases.map((p) =>
       `<div class="phrase"><b>${esc(p.phrase)}</b><span class="muted small">${esc(p.use)}</span></div>`).join("")}</div>`));
   }
 
   if (r.materials?.length) {
-    html.push(section("headphones", "lilac", "For your evening", `<div class="card">${r.materials.map((x) => `
+    html.push(section("tea", "lilac", "To read or watch", `<div class="card">${r.materials.map((x) => `
       <div class="material">
-        ${tile(KIND_ICON[(x.kind || "").toLowerCase()] || "doc", "lilac")}
+        <span class="kind">${esc(x.kind)}</span>
         <div>
-          <span class="kind">${esc(x.kind)}</span><br>
           <a href="${searchUrl(x.query || x.title)}" target="_blank" rel="noopener"><strong>${esc(x.title)}</strong></a>
           <p class="muted small">${esc(x.why)}</p>
         </div>
-      </div>`).join("")}</div>`, "Links open a search"));
+      </div>`).join("")}</div>`, "links go to a search"));
   }
 
   if (r.next_topics?.length) {
-    html.push(section("bulb", "orange", "Next time, let’s talk about…", `<div class="topics">${r.next_topics.map((t) => `
+    html.push(section("note", "orange", "Ideas for next time", `<div class="topics">${r.next_topics.map((t) => `
       <article class="topic">
         <h3>${esc(t.title)}</h3>
         <p class="muted">${esc(t.hook)}</p>
@@ -97,47 +95,47 @@ function render() {
   }
 
   if (r.fun_fact) {
-    html.push(`<section class="block"><div class="fact">${tile("spark", "pink")}<p><strong>Fun fact!</strong> ${esc(r.fun_fact)}</p></div></section>`);
+    html.push(`<section class="block"><div class="fact">${sticker("burst", "pink")}<p><strong>Fun fact:</strong> ${esc(r.fun_fact)}</p></div></section>`);
   }
 
   // ----- Host-only parts -----
   if (m.isHost && m.feedback?.speakers?.length) {
-    html.push(section("notes", "pink", "Language notes", `
-      <p class="private-note">${icon("lock")}Only hosts see this. Send each person their notes privately, or include them in the group post.</p>
+    html.push(section("pencil", "pink", "Personal tips", `
+      <p class="private-note">${icon("lock")}Only hosts can see this. You can send each person their tips in a DM.</p>
       ${m.feedback.speakers.map((s, i) => `
         <details class="card person"${i === 0 ? " open" : ""}>
           <summary>${avatar(s.name, voice(s.name))}<h3>${esc(s.name)}</h3></summary>
           <div class="person-body">
           ${s.strengths?.length ? `<p class="label">What went well</p><ul class="points">${s.strengths.map((x) => `<li><span class="bullet" style="background:var(--mint)"></span><span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
-          ${s.corrections?.length ? `<p class="label">Try saying it like this</p>${s.corrections.map((c) => `
+          ${s.corrections?.length ? `<p class="label">Could sound more natural</p>${s.corrections.map((c) => `
             <div class="fix">
               <span class="fix-said"><span class="visually-hidden">You said: </span>${esc(c.said)}</span>
               <span class="fix-better"><span class="visually-hidden">Better: </span>${esc(c.better)}</span>
               <span class="fix-why">${esc(c.why)}</span>
             </div>`).join("")}` : ""}
           ${s.tip ? `<p class="label">Tip for next time</p><p>${esc(s.tip)}</p>` : ""}
-          <div class="btn-row" style="margin-top:16px"><button class="btn btn-secondary" data-copy-person="${i}">${icon("send")}Copy message for ${esc(s.name)}</button></div>
+          <div class="btn-row" style="margin-top:16px"><button class="btn btn-secondary" data-copy-person="${i}">${icon("send")}Copy DM for ${esc(s.name)}</button></div>
           </div>
         </details>`).join("")}
-      ${m.feedback.group_tip ? `<div class="fact" style="margin-top:14px;background:var(--yellow-t)">${tile("people", "yellow")}<p><strong>For the whole group:</strong> ${esc(m.feedback.group_tip)}</p></div>` : ""}`));
+      ${m.feedback.group_tip ? `<div class="fact" style="margin-top:14px;background:var(--yellow-t)">${sticker("group", "yellow")}<p><strong>For everyone:</strong> ${esc(m.feedback.group_tip)}</p></div>` : ""}`));
   }
 
   if (m.isHost && m.transcript?.length) {
-    html.push(`<section class="block"><details class="card"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:14px">${tile("doc", "blue")}<h2>Transcript</h2></summary>
+    html.push(`<section class="block"><details class="card"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:14px">${sticker("tape", "blue")}<h2>Transcript</h2></summary>
       <div style="margin-top:12px">${m.transcript.map((t) => `<div class="turn">${avatar(t.speaker, voice(t.speaker))}<div><span class="turn-who">${esc(t.speaker)}</span><p>${esc(t.text)}</p></div></div>`).join("")}</div>
     </details></section>`);
   }
 
   html.push(m.isHost
-    ? `<section class="block"><button class="btn btn-plain" id="delete">${icon("trash")}Delete this report…</button></section>`
-    : `<section class="block"><button class="btn btn-plain" id="host-login">${icon("lock")}Host? Unlock language notes</button></section>`);
+    ? `<section class="block"><button class="btn btn-plain" id="delete">${icon("trash")}Delete this meeting…</button></section>`
+    : `<section class="block"><button class="btn btn-plain" id="host-login">${icon("lock")}Host login</button></section>`);
 
   main.innerHTML = html.join("");
   main.removeAttribute("aria-busy");
   document.getElementById("sharebar").hidden = false;
   document.getElementById("fb-toggle-wrap").hidden = !(m.isHost && m.feedback?.speakers?.length);
 
-  if (params.get("new")) { toast("Report ready — have a look!"); history.replaceState(null, "", `?id=${encodeURIComponent(id)}`); }
+  if (params.get("new")) { toast("The notes are ready"); history.replaceState(null, "", `?id=${encodeURIComponent(id)}`); }
 }
 
 // ---------- Actions ----------
@@ -153,7 +151,7 @@ async function copy(text, msg) {
 }
 
 document.getElementById("copy-tg").onclick = () =>
-  copy(toTelegram(m, { url: link(), includeFeedback: document.getElementById("fb-toggle").checked }), "Copied — paste it in the Telegram group");
+  copy(toTelegram(m, { url: link(), includeFeedback: document.getElementById("fb-toggle").checked }), "Copied. Paste it into the group chat.");
 document.getElementById("copy-link").onclick = () => copy(link(), "Link copied");
 
 main.addEventListener("click", async (e) => {
@@ -162,13 +160,13 @@ main.addEventListener("click", async (e) => {
   const person = e.target.closest("[data-copy-person]");
   if (person) {
     const s = m.feedback.speakers[+person.dataset.copyPerson];
-    return copy(feedbackMessage(s, m), `Copied — send it to ${s.name}`);
+    return copy(feedbackMessage(s, m), `Copied. Send it to ${s.name}.`);
   }
   if (t.id === "host-login") {
     if (await askPasscode()) load();
   }
   if (t.id === "delete") {
-    if (!confirm("Delete this report for everyone? This can't be undone.")) return;
+    if (!confirm("Delete this meeting for everyone? You can't undo this.")) return;
     try {
       await api(`meetings/${encodeURIComponent(id)}`, { method: "DELETE" });
       location.href = "/";

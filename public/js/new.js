@@ -66,18 +66,18 @@ $("step1").onsubmit = async (e) => {
   showErr("err1", "");
   const meta = { date: $("date").value, topic: $("topic").value.trim(), host: $("host").value.trim(), agenda: $("agenda").value.trim() };
   if (!meta.date) return showErr("err1", "Add the meeting date.");
-  if (!meta.topic) { $("topic").focus(); return showErr("err1", "Add the meeting topic so the assistant knows the context."); }
+  if (!meta.topic) { $("topic").focus(); return showErr("err1", "Add the topic. The AI uses it to understand the conversation."); }
   state.meta = meta;
 
   if (state.source === "text") {
     const turns = parseTranscript($("transcript").value);
-    if (turns.length < 3) return showErr("err1", "The transcript looks too short. Paste the whole conversation, one line per speaker turn.");
+    if (turns.length < 3) return showErr("err1", "That looks too short. Paste the whole conversation, one line per person speaking.");
     state.turns = turns;
     return showSpeakers();
   }
 
-  if (!state.file) return showErr("err1", "Choose the meeting recording, or switch to Transcript and paste it.");
-  if (state.file.size > 100 * 1024 * 1024) return showErr("err1", "This file is over 100 MB. Use the audio-only file (m4a or mp3) instead of the video.");
+  if (!state.file) return showErr("err1", "Choose the recording first, or switch to Paste text.");
+  if (state.file.size > 100 * 1024 * 1024) return showErr("err1", "This file is over 100 MB. Try the audio-only file (m4a or mp3) instead of the video.");
 
   $("next1").disabled = true;
   $("upload-progress").hidden = false;
@@ -104,7 +104,7 @@ function upload(file) {
       if (!e.lengthComputable) return;
       const pct = Math.round((e.loaded / e.total) * 100);
       $("upbar").value = pct;
-      $("uptext").textContent = pct < 100 ? `Uploading… ${pct}%` : "Transcribing the conversation — about 20–60 seconds for an hour of audio…";
+      $("uptext").textContent = pct < 100 ? `Uploading… ${pct}%` : "Transcribing. An hour of audio takes about a minute.";
     };
     xhr.onload = () => {
       let data = {};
@@ -172,7 +172,7 @@ async function generate() {
     location.href = `/m.html?id=${encodeURIComponent(id)}&new=1`;
   } catch (err) {
     ["p-report", "p-feedback"].forEach((id) => { $(id).className = ""; });
-    showErr("err3", `${err.message} Your transcript is kept on this page, so you can try again.`);
+    showErr("err3", `${err.message} The transcript is still here, so you can just try again.`);
     $("retry-row").hidden = false;
   }
 }

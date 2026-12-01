@@ -36,13 +36,9 @@ export function hydrateIcons(root = document) {
   });
 }
 
-// Speech-bubble tile with an icon inside, tinted by a voice color.
-export function tile(name, tone = "orange") {
-  return `<span class="tile tone-${tone}">${icon(name)}</span>`;
-}
-
-// Logo: an orange speech bubble with typing dots.
-export const logo = `<svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-  <path d="M6 4h24a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H14l-8 6v-6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#FA5416"/>
-  <circle class="typing" cx="11" cy="15.5" r="2.4" fill="#fff"/><circle class="typing" cx="18" cy="15.5" r="2.4" fill="#fff"/><circle class="typing" cx="25" cy="15.5" r="2.4" fill="#fff"/>
+// Logo: an orange speech bubble with typing dots, printed like the stickers.
+export const logo = `<svg class="logo" width="38" height="38" viewBox="0 0 36 36" aria-hidden="true">
+  <path transform="translate(1.6 1.8)" d="M6 4h24a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H14l-8 6v-6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#FA5416"/>
+  <path d="M6 4h24a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H14l-8 6v-6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" filter="url(#sc-wobble)"/>
+  <circle class="typing" cx="11" cy="15.5" r="2.2" fill="currentColor"/><circle class="typing" cx="18" cy="15.5" r="2.2" fill="currentColor"/><circle class="typing" cx="25" cy="15.5" r="2.2" fill="currentColor"/>
 </svg>`;
