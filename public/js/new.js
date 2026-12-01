@@ -1,5 +1,6 @@
 import { api, askPasscode, passcode, esc } from "/js/app.js";
 import { parseTranscript } from "/js/parse-transcript.js";
+import { voiceMap, avatar } from "/js/voices.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { meta: null, turns: [], file: null, source: "audio" };
@@ -15,7 +16,7 @@ async function start() {
   const ok = await ensureHost();
   $("locked").hidden = ok;
   $("step1").hidden = !ok;
-  if (ok) $("date").valueAsDate ??= new Date();
+  if (ok && !$("date").value) $("date").value = new Date().toLocaleDateString("sv"); // local YYYY-MM-DD
 }
 $("unlock").onclick = start;
 start();
@@ -39,7 +40,7 @@ function setSource(src) {
   $("tab-text").setAttribute("aria-selected", src === "text");
   $("pane-audio").hidden = src !== "audio";
   $("pane-text").hidden = src !== "text";
-  $("next1").textContent = src === "audio" ? "Transcribe" : "Continue";
+  $("next1").querySelector("span").textContent = src === "audio" ? "Transcribe" : "Continue";
 }
 $("tab-audio").onclick = () => setSource("audio");
 $("tab-text").onclick = () => setSource("text");
@@ -127,13 +128,15 @@ function showSpeakers() {
     .map(([label, texts]) => ({ label, texts, words: texts.join(" ").split(/\s+/).length }))
     .sort((a, b) => b.words - a.words);
 
+  const tone = voiceMap(list.map((s) => s.label));
   $("speakers").innerHTML = list.map((s, i) => {
     const samples = [...s.texts].sort((a, b) => b.length - a.length).slice(0, 2)
       .map((t) => `<p>“${esc(t.length > 180 ? t.slice(0, 180) + "…" : t)}”</p>`).join("");
     const generic = /^Speaker \d+$/.test(s.label);
     return `<div class="card speaker-card">
+      ${avatar(generic ? String(i + 1) : s.label, tone(s.label))}
       <div class="sample">
-        <p class="eyebrow" style="margin-bottom:8px">${esc(s.label)} · ${s.words} words</p>
+        <p class="who">${esc(s.label)} <span class="muted small">· ${s.words} words</span></p>
         ${samples}
       </div>
       <div class="field">
@@ -161,11 +164,11 @@ async function generate() {
   goto(3);
   $("err3").hidden = true;
   $("retry-row").hidden = true;
-  ["p-report", "p-feedback"].forEach((id) => { $(id).className = "active"; $(id).querySelector(".ico").textContent = ""; });
+  ["p-report", "p-feedback"].forEach((id) => { $(id).className = "active"; });
 
   try {
     const { id } = await api("generate", { method: "POST", body: { meta: state.meta, turns } });
-    ["p-report", "p-feedback"].forEach((id) => { $(id).className = "done"; $(id).querySelector(".ico").textContent = "✓"; });
+    ["p-report", "p-feedback"].forEach((id) => { $(id).className = "done"; });
     location.href = `/m.html?id=${encodeURIComponent(id)}&new=1`;
   } catch (err) {
     ["p-report", "p-feedback"].forEach((id) => { $(id).className = ""; });

@@ -1,4 +1,9 @@
 // Shared helpers for every page.
+import { logo, hydrateIcons, icon } from "/js/icons.js";
+
+// Header logo + <i data-icon> placeholders on every page.
+document.querySelectorAll(".brand").forEach((b) => b.insertAdjacentHTML("afterbegin", logo));
+hydrateIcons();
 const KEY = "aith-host-passcode";
 
 export const passcode = {
@@ -36,6 +41,7 @@ export function askPasscode() {
       dlg.id = "passcode-dialog";
       dlg.innerHTML = `
         <form method="dialog" class="stack" style="--gap:16px">
+          <span class="tile tone-yellow">${icon("lock")}</span>
           <h2>Host access</h2>
           <p class="muted small">Creating reports uses the club's API credits, so it is limited to hosts. Ask Ricardo for the passcode.</p>
           <div class="field">
@@ -87,7 +93,8 @@ export function toast(msg) {
   const el = document.createElement("div");
   el.className = "toast";
   el.setAttribute("role", "status");
-  el.textContent = msg;
+  el.innerHTML = icon("notes", { size: 20 }) + `<span></span>`;
+  el.querySelector("span").textContent = msg;
   document.body.append(el);
   setTimeout(() => el.remove(), 2200);
 }

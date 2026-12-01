@@ -7,17 +7,16 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;650;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,750;12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">SC</span>
-        <span><span class="brand-name">Speaking Club</span><span class="brand-sub">AI Talent Hub</span></span>
+      <a class="brand" href="/" aria-label="Speaking Club home">
+        <span><span class="brand-name">Speaking Club</span><span class="brand-sub">AI Talent Hub · English</span></span>
       </a>
-      <a class="btn btn-plain" href="/">Cancel</a>
+      <a class="btn btn-secondary" href="/"><i data-icon="back"></i>Cancel</a>
     </div>
   </header>
 
@@ -28,7 +27,8 @@
       <li id="s3">3 · Report</li>
     </ol>
 
-    <div id="locked" class="empty stack" style="--gap:12px" hidden>
+    <div id="locked" class="empty stack" style="--gap:10px" hidden>
+      <span class="tile tone-yellow"><i data-icon="lock"></i></span>
       <h3>Only hosts can create reports</h3>
       <p class="muted">Enter the host passcode to continue.</p>
       <div><button class="btn btn-primary" id="unlock">Enter passcode</button></div>
@@ -36,7 +36,11 @@
 
     <!-- Step 1 -->
     <form id="step1" class="stack" style="--gap:24px" hidden novalidate>
-      <h1>New meeting report</h1>
+      <div class="stack" style="--gap:8px">
+        <h1>How did it go?</h1>
+        <p class="muted">Tell the assistant about the meeting and give it the conversation. It takes about a minute.</p>
+      </div>
+      <div class="form-card stack" style="--gap:20px">
 
       <div class="grid-2">
         <div class="field">
@@ -57,22 +61,27 @@
         <textarea id="agenda" rows="3" placeholder="Questions you prepared, games you played — helps the assistant understand the context"></textarea>
       </div>
 
-      <div class="stack" style="--gap:12px">
+      </div>
+
+      <div class="form-card stack" style="--gap:14px">
         <div class="section-head" style="margin:0">
-          <span style="font-weight:600">Conversation</span>
+          <span class="tile tone-blue"><i data-icon="chat"></i></span>
+          <h2 style="font-size:1.25rem">The conversation</h2>
+          <span class="aside"></span>
           <div class="segmented" role="tablist" aria-label="Conversation source">
-            <button type="button" role="tab" id="tab-audio" aria-selected="true" aria-controls="pane-audio">Recording</button>
-            <button type="button" role="tab" id="tab-text" aria-selected="false" aria-controls="pane-text">Transcript</button>
+            <button type="button" role="tab" id="tab-audio" aria-selected="true" aria-controls="pane-audio"><i data-icon="wave" data-size="18"></i>Recording</button>
+            <button type="button" role="tab" id="tab-text" aria-selected="false" aria-controls="pane-text"><i data-icon="doc" data-size="18"></i>Transcript</button>
           </div>
         </div>
 
         <div id="pane-audio" role="tabpanel" aria-labelledby="tab-audio" class="stack" style="--gap:12px">
           <label class="drop" id="drop">
             <input type="file" id="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.webm,.mp4">
+            <span class="tile tone-orange"><i data-icon="upload"></i></span>
             <strong id="drop-title">Choose the meeting recording</strong>
             <span class="muted small" id="drop-hint">or drop it here · audio-only m4a or mp3 works best · up to 100 MB</span>
           </label>
-          <p class="notice small">In Zoom, recordings come with an audio-only <code>.m4a</code> file. In Telemost, download the recording and use it as is if it's under 100 MB.</p>
+          <p class="notice"><i data-icon="notes" data-size="20"></i><span>In Zoom, recordings come with an audio-only <code>.m4a</code> file. In Telemost, download the recording and use it as is if it's under 100 MB.</span></p>
         </div>
 
         <div id="pane-text" role="tabpanel" aria-labelledby="tab-text" hidden class="field">
@@ -82,11 +91,11 @@
         </div>
       </div>
 
-      <p class="notice small">Before recording, make sure everyone in the meeting agrees. The audio is sent for transcription and is not stored; the transcript and personal notes are visible only to hosts.</p>
+      <p class="notice" style="background:var(--yellow-t)"><i data-icon="people" data-size="20"></i><span>Before recording, make sure everyone in the meeting agrees. The audio is sent for transcription and is not stored; the transcript and personal notes are visible only to hosts.</span></p>
       <p class="notice error" id="err1" role="alert" hidden></p>
 
       <div class="btn-row">
-        <button class="btn btn-primary" id="next1" type="submit">Transcribe</button>
+        <button class="btn btn-primary" id="next1" type="submit"><i data-icon="arrow"></i><span>Transcribe</span></button>
       </div>
 
       <div id="upload-progress" class="stack" style="--gap:8px" hidden>
@@ -104,25 +113,25 @@
       <div id="speakers" class="stack" style="--gap:12px"></div>
       <p class="notice error" id="err2" role="alert" hidden></p>
       <div class="btn-row">
-        <button class="btn btn-primary" id="generate">Create report</button>
-        <button class="btn btn-plain" id="back2">Back</button>
+        <button class="btn btn-primary" id="generate"><i data-icon="spark"></i>Create report</button>
+        <button class="btn btn-plain" id="back2"><i data-icon="back"></i>Back</button>
       </div>
     </section>
 
     <!-- Step 3 -->
     <section id="step3" class="stack" style="--gap:24px" hidden>
       <div class="stack" style="--gap:8px">
-        <h1>Writing the report…</h1>
+        <h1>Listening back…</h1>
         <p class="muted">Usually takes 30–60 seconds. Keep this tab open.</p>
       </div>
       <ul class="progress" aria-live="polite">
-        <li class="done"><span class="ico">✓</span>Conversation transcribed</li>
-        <li class="active" id="p-report"><span class="ico"></span>Summary, vocabulary and materials</li>
-        <li class="active" id="p-feedback"><span class="ico"></span>Personal language notes</li>
+        <li class="done"><span class="dots"><i></i><i></i><i></i></span>Conversation transcribed</li>
+        <li class="active" id="p-report"><span class="dots"><i></i><i></i><i></i></span>Picking words, phrases and things to watch</li>
+        <li class="active" id="p-feedback"><span class="dots"><i></i><i></i><i></i></span>Writing friendly language notes</li>
       </ul>
       <p class="notice error" id="err3" role="alert" hidden></p>
       <div class="btn-row" id="retry-row" hidden>
-        <button class="btn btn-primary" id="retry">Try again</button>
+        <button class="btn btn-primary" id="retry"><i data-icon="spark"></i>Try again</button>
         <button class="btn btn-plain" id="back3">Back to speakers</button>
       </div>
     </section>

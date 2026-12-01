@@ -7,17 +7,16 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;650;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,750;12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">SC</span>
-        <span><span class="brand-name">Speaking Club</span><span class="brand-sub">AI Talent Hub</span></span>
+      <a class="brand" href="/" aria-label="Speaking Club home">
+        <span><span class="brand-name">Speaking Club</span><span class="brand-sub">AI Talent Hub · English</span></span>
       </a>
-      <a class="btn btn-plain" href="/">All meetings</a>
+      <a class="btn btn-secondary" href="/"><i data-icon="back"></i>All meetings</a>
     </div>
   </header>
 
@@ -31,12 +30,12 @@
 
   <div class="sharebar" id="sharebar" hidden>
     <div class="wrap">
-      <label class="small muted" id="fb-toggle-wrap" hidden style="display:flex;gap:8px;align-items:center;min-height:44px">
+      <label class="check" id="fb-toggle-wrap" hidden>
         <input type="checkbox" id="fb-toggle"> Include language notes
       </label>
       <div class="btn-row" style="margin-left:auto">
-        <button class="btn btn-secondary" id="copy-link">Copy link</button>
-        <button class="btn btn-primary" id="copy-tg">Copy for Telegram</button>
+        <button class="btn btn-secondary" id="copy-link"><i data-icon="link"></i>Copy link</button>
+        <button class="btn btn-primary" id="copy-tg"><i data-icon="send"></i>Copy for Telegram</button>
       </div>
     </div>
   </div>

@@ -32,6 +32,7 @@ export async function onRequestGet({ params, env, data }) {
     host: row.host,
     speakers: parse(row.speakers, []),
     report: parse(row.report, {}),
+    talk: talkShare(parse(row.transcript, [])),
     isHost: data.isHost,
   };
   if (data.isHost) {
@@ -47,6 +48,14 @@ export async function onRequestDelete({ params, env }) {
   if (!id) return error("Missing meeting id.");
   await env.DB.prepare("DELETE FROM meetings WHERE id = ?").bind(id).run();
   return json({ ok: true });
+}
+
+// Share of words per speaker, e.g. [{name: "Anna", pct: 42}], in speaking order.
+function talkShare(turns) {
+  const words = new Map();
+  for (const t of turns) words.set(t.speaker, (words.get(t.speaker) || 0) + t.text.split(/\s+/).length);
+  const total = [...words.values()].reduce((a, b) => a + b, 0) || 1;
+  return [...words].map(([name, n]) => ({ name, pct: Math.round((n / total) * 100) }));
 }
 
 function parse(s, fallback) {
