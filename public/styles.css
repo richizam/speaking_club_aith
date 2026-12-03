@@ -354,3 +354,12 @@ dialog::backdrop { background: rgba(33, 22, 15, .45); }
   .material { grid-template-columns: 1fr; gap: 6px; }
   .sharebar .check { width: 100%; }
 }
+
+/* Mobile: keep the share bar to one row and the header button on one line */
+@media (max-width: 640px) {
+  .topbar .btn { white-space: nowrap; padding: 0 14px; }
+  .brand-sub { display: none; }
+  .sharebar { padding: 10px 0; }
+  .sharebar .btn-row { width: 100%; flex-wrap: nowrap; margin-left: 0 !important; }
+  .sharebar .btn { flex: 1; padding: 0 12px; font-size: 1rem; }
+}

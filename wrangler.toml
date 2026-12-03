@@ -5,7 +5,7 @@ pages_build_output_dir = "./public"
 [[d1_databases]]
 binding = "DB"
 database_name = "aith-speaking-club"
-database_id = "REPLACE_AFTER_wrangler_d1_create"
+database_id = "12721c68-c930-4ef3-999d-5ff8dd70b267"
 
 [vars]
 DEEPSEEK_MODEL = "deepseek-chat"
