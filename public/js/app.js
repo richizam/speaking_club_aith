@@ -52,9 +52,10 @@ export function askPasscode() {
             <input id="pc-input" type="password" autocomplete="current-password" required>
           </div>
           <p class="notice error" id="pc-error" hidden>That code didn't work. Check it and try again.</p>
-          <div class="btn-row" style="justify-content:flex-end">
-            <button class="btn btn-plain" value="cancel" formnovalidate>Cancel</button>
+          <div class="btn-row" style="flex-direction:row-reverse;justify-content:flex-start">
+            <!-- Unlock comes first in the DOM so pressing Enter picks it; row-reverse keeps it on the right -->
             <button class="btn btn-primary" value="ok">Unlock</button>
+            <button class="btn btn-plain" value="cancel" formnovalidate>Cancel</button>
           </div>
         </form>`;
       document.body.append(dlg);
@@ -65,7 +66,7 @@ export function askPasscode() {
     input.value = "";
 
     dlg.querySelector("form").onsubmit = async (e) => {
-      if (e.submitter?.value !== "ok") return;
+      if (e.submitter?.value === "cancel") return; // Enter submits too, with no submitter or the first button
       e.preventDefault();
       passcode.set(input.value.trim());
       try {

@@ -1,6 +1,7 @@
 import { api, askPasscode, passcode, esc } from "/js/app.js";
 import { parseTranscript } from "/js/parse-transcript.js";
 import { voiceMap, avatar } from "/js/voices.js";
+import { needsExtraction, extractAudio } from "/js/extract-audio.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { meta: null, turns: [], file: null, source: "audio" };
@@ -50,8 +51,18 @@ const drop = $("drop");
 function pickFile(f) {
   if (!f) return;
   state.file = f;
+  state.extracted = null;
+  const size = `${(f.size / 1024 / 1024).toFixed(0)} MB`;
   $("drop-title").textContent = f.name;
-  $("drop-hint").textContent = `${(f.size / 1024 / 1024).toFixed(1)} MB · click to choose another file`;
+  $("drop-hint").textContent = needsExtraction(f)
+    ? `${size}. It's a video, so we'll keep just the audio before uploading. Click to choose another file.`
+    : `${size}. Click to choose another file.`;
+}
+
+function setProgress(fraction, label) {
+  const pct = Math.round(fraction * 100);
+  $("upbar").value = pct;
+  $("uptext").textContent = `${label}… ${pct}%`;
 }
 $("file").onchange = (e) => pickFile(e.target.files[0]);
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
@@ -77,12 +88,20 @@ $("step1").onsubmit = async (e) => {
   }
 
   if (!state.file) return showErr("err1", "Choose the recording first, or switch to Paste text.");
-  if (state.file.size > 100 * 1024 * 1024) return showErr("err1", "This file is over 100 MB. Try the audio-only file (m4a or mp3) instead of the video.");
 
   $("next1").disabled = true;
   $("upload-progress").hidden = false;
   try {
-    const data = await upload(state.file);
+    // A video (or a huge audio file) gets its sound pulled out here, in the browser.
+    let audio = state.file;
+    if (needsExtraction(audio)) {
+      if (!state.extracted) {
+        setProgress(0, "Taking the audio out of the video");
+        state.extracted = await extractAudio(audio, setProgress);
+      }
+      audio = state.extracted;
+    }
+    const data = await upload(audio);
     state.turns = data.turns;
     showSpeakers();
   } catch (err) {

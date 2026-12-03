@@ -11,12 +11,14 @@ The "useful AI member" of the AI Talent Hub English Speaking Club. After each me
 
 and a **Copy for Telegram** button for the club group.
 
+Tested: a 1-hour, 3-person recording transcribes in ~25 s and the notes take ~10 s more.
+
 Stack: Cloudflare Pages + Pages Functions + D1 (free tier) · Deepgram `nova-3` for speech-to-text with speaker separation · DeepSeek for analysis.
 
 ## How a host uses it
 
 1. Open the site → **New report** → enter the host passcode (once per browser).
-2. Fill in date, topic, host; upload the Zoom/Telemost recording (audio-only m4a/mp3 is best, ≤ 100 MB) or paste the transcript.
+2. Fill in date, topic, host; upload the Zoom/Telemost recording (video or audio, any length) or paste the transcript. For videos, the browser keeps only the sound before uploading (Mediabunny, `public/vendor/`), so a 1-hour video becomes a 15–60 MB audio file and the video never leaves the computer.
 3. Name the speakers ("Speaker 0" → "Anna").
 4. Wait ~1 minute → report page → **Copy for Telegram** → paste in the group. Use **Copy message for …** to send personal notes privately.
 
