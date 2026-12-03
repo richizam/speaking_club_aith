@@ -46,7 +46,6 @@ export function askPasscode() {
         <form method="dialog" class="stack" style="--gap:16px">
           ${sticker("lock", "yellow")}
           <h2>Host passcode</h2>
-          <p class="muted small">Only hosts can add meetings, since each one uses a bit of our API budget. Ask Ricardo for the code.</p>
           <div class="field">
             <label for="pc-input">Passcode</label>
             <input id="pc-input" type="password" autocomplete="current-password" required>

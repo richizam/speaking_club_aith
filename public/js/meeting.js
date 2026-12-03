@@ -82,7 +82,7 @@ function render() {
           <a href="${searchUrl(x.query || x.title)}" target="_blank" rel="noopener"><strong>${esc(x.title)}</strong></a>
           <p class="muted small">${esc(x.why)}</p>
         </div>
-      </div>`).join("")}</div>`, "links go to a search"));
+      </div>`).join("")}</div>`));
   }
 
   if (r.next_topics?.length) {
@@ -101,7 +101,6 @@ function render() {
   // ----- Host-only parts -----
   if (m.isHost && m.feedback?.speakers?.length) {
     html.push(section("pencil", "pink", "Personal tips", `
-      <p class="private-note">${icon("lock")}Only hosts can see this. You can send each person their tips in a DM.</p>
       ${m.feedback.speakers.map((s, i) => `
         <details class="card person"${i === 0 ? " open" : ""}>
           <summary>${avatar(s.name, voice(s.name))}<h3>${esc(s.name)}</h3></summary>
