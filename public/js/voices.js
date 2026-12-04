@@ -9,6 +9,8 @@ export function voiceMap(names) {
 }
 
 export function initials(name) {
+  const unnamed = String(name).match(/^Speaker (\d+)$/);
+  if (unnamed) return unnamed[1]; // "Speaker 11" -> "11", so unnamed voices don't all read "S1"
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
   return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
