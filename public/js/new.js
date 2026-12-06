@@ -75,7 +75,7 @@ function showErr(id, msg) { const el = $(id); el.textContent = msg; el.hidden = 
 $("step1").onsubmit = async (e) => {
   e.preventDefault();
   showErr("err1", "");
-  const meta = { date: $("date").value, topic: $("topic").value.trim(), host: $("host").value.trim(), agenda: $("agenda").value.trim() };
+  const meta = { date: $("date").value, topic: $("topic").value.trim(), host: $("host").value.trim(), agenda: $("agenda").value.trim(), recording_url: $("recording-url").value.trim() };
   if (!meta.date) return showErr("err1", "Add the meeting date.");
   if (!meta.topic) { $("topic").focus(); return showErr("err1", "Add the topic. The AI uses it to understand the conversation."); }
   state.meta = meta;
@@ -137,6 +137,8 @@ function upload(file) {
 }
 
 // ---------- Step 2: speakers ----------
+// Names come from the conversation itself (the AI looks for "I'm Julia", "Julia, what do you think?").
+// The host checks them and fixes anything wrong.
 function showSpeakers() {
   const by = new Map();
   for (const t of state.turns) {
@@ -165,7 +167,29 @@ function showSpeakers() {
     </div>`;
   }).join("");
   goto(2);
-  $("speakers").querySelector("input")?.focus();
+  if (list.some((s) => /^Speaker \d+$/.test(s.label))) guessNames();
+}
+
+async function guessNames() {
+  const btn = $("generate");
+  const inputs = [...$("speakers").querySelectorAll("input")];
+  btn.disabled = true;
+  inputs.forEach((inp) => { if (!inp.value) inp.placeholder = "Looking for the name…"; });
+  try {
+    const { names, evidence } = await api("names", { method: "POST", body: { turns: state.turns } });
+    inputs.forEach((inp) => {
+      const name = names[inp.dataset.label];
+      if (name && !inp.value) {
+        inp.value = name;
+        if (evidence[inp.dataset.label]) inp.title = evidence[inp.dataset.label];
+      }
+    });
+  } catch {
+    // No guesses is fine: the host can still type names or leave the voice labels.
+  } finally {
+    inputs.forEach((inp) => { inp.placeholder = inp.dataset.label; });
+    btn.disabled = false;
+  }
 }
 $("back2").onclick = () => goto(1);
 

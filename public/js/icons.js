@@ -21,6 +21,8 @@ const P = {
   arrow: `<path d="M5 12h14M13 6l6 6-6 6"/>`,
   back: `<path d="M19 12H5M11 6l-6 6 6 6"/>`,
   people: `<circle class="duo" cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.8c2 .7 3.5 2.5 3.5 5.2"/>`,
+  play: `<rect class="duo" x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.2v5.6l4.6-2.8z"/>`,
+  pencil: `<path class="duo" d="M15.2 4.8a2.1 2.1 0 0 1 3 3L8.5 17.5l-4 1 1-4z"/><path d="m13.5 6.5 4 4"/>`,
   calendar: `<rect class="duo" x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
 };
 

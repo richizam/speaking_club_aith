@@ -46,6 +46,7 @@ export function toTelegram(m, { url, includeFeedback = false } = {}) {
   }
 
   if (r.fun_fact) { line(`Fun fact: ${r.fun_fact}`); line(); }
+  if (m.recording_url) line(`Recording: ${m.recording_url}`);
   if (url) line(`All the notes: ${url}`);
 
   return out.join("\n").trim();

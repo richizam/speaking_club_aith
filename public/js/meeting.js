@@ -44,6 +44,7 @@ function render() {
     <div class="people" aria-label="Who spoke">${talk.map((t) => `<span class="person-chip">${avatar(t.name, voice(t.name))}${esc(t.name)}${t.pct != null ? ` <span class="pct">${t.pct}%</span>` : ""}</span>`).join("")}</div>
     ${talk[0]?.pct != null ? `<div class="talkbar" role="img" aria-label="Share of talking time: ${talk.map((t) => `${esc(t.name)} ${t.pct}%`).join(", ")}">${talk.map((t) => `<span class="tone-${voice(t.name)}" style="flex:${Math.max(t.pct, 1)}"></span>`).join("")}</div>` : ""}
     ${r.summary ? `<p class="summary-bubble">${esc(r.summary)}</p>` : ""}
+    ${m.recording_url ? `<p style="margin-top:20px"><a class="btn btn-secondary" href="${esc(m.recording_url)}" target="_blank" rel="noopener">${icon("play")}Watch the recording</a></p>` : ""}
   </div>`);
 
   if (r.highlights?.length) {
@@ -126,7 +127,7 @@ function render() {
   }
 
   html.push(m.isHost
-    ? `<section class="block"><button class="btn btn-plain" id="delete">${icon("trash")}Delete this meeting…</button></section>`
+    ? `<section class="block btn-row"><button class="btn btn-secondary" id="edit">${icon("pencil")}Edit names and link</button><button class="btn btn-plain" id="delete">${icon("trash")}Delete this meeting…</button></section>`
     : `<section class="block"><button class="btn btn-plain" id="host-login">${icon("lock")}Host login</button></section>`);
 
   main.innerHTML = html.join("");
@@ -138,7 +139,7 @@ function render() {
 }
 
 // ---------- Actions ----------
-const link = () => `${location.origin}/m.html?id=${encodeURIComponent(id)}`;
+const link = () => `${location.origin}/m?id=${encodeURIComponent(id)}`;
 
 async function copy(text, msg) {
   try {
@@ -164,6 +165,7 @@ main.addEventListener("click", async (e) => {
   if (t.id === "host-login") {
     if (await askPasscode()) load();
   }
+  if (t.id === "edit") return editMeeting();
   if (t.id === "delete") {
     if (!confirm("Delete this meeting for everyone? You can't undo this.")) return;
     try {
@@ -174,5 +176,79 @@ main.addEventListener("click", async (e) => {
     }
   }
 });
+
+// ---------- Edit names and recording link (hosts) ----------
+function editMeeting() {
+  let dlg = document.getElementById("edit-dialog");
+  if (!dlg) {
+    dlg = document.createElement("dialog");
+    dlg.id = "edit-dialog";
+    dlg.style.width = "min(520px, calc(100% - 32px))";
+    document.body.append(dlg);
+  }
+  const voice = voiceMap(m.talk?.length ? m.talk.map((t) => t.name) : m.speakers);
+  const people = m.talk?.length ? m.talk.map((t) => t.name) : m.speakers;
+  dlg.innerHTML = `
+    <form method="dialog" class="stack" style="--gap:16px">
+      <h2>Edit names and link</h2>
+      <div class="stack" style="--gap:10px" id="edit-names">
+        ${people.map((name, i) => `<div style="display:flex;gap:12px;align-items:center">
+          ${avatar(name, voice(name))}
+          <input type="text" aria-label="Name for ${esc(name)}" id="en-${i}" data-from="${esc(name)}" value="${esc(name)}" style="flex:1">
+        </div>`).join("")}
+      </div>
+      ${m.transcript?.length ? `<div><button type="button" class="btn btn-secondary" id="guess">${icon("spark")}Find names in the conversation</button></div>` : ""}
+      <div class="field">
+        <label for="edit-url">Recording link</label>
+        <input type="url" id="edit-url" value="${esc(m.recording_url || "")}" placeholder="https://itmo.ktalk.ru/recordings/…">
+      </div>
+      <p class="notice error" id="edit-err" hidden></p>
+      <div class="btn-row" style="flex-direction:row-reverse;justify-content:flex-start">
+        <button class="btn btn-primary" value="save">Save</button>
+        <button class="btn btn-plain" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>`;
+
+  const err = dlg.querySelector("#edit-err");
+  const guess = dlg.querySelector("#guess");
+  if (guess) guess.onclick = async () => {
+    guess.disabled = true;
+    err.hidden = true;
+    try {
+      const { names, evidence } = await api("names", { method: "POST", body: { turns: m.transcript } });
+      let found = 0;
+      dlg.querySelectorAll("#edit-names input").forEach((inp) => {
+        const name = names[inp.dataset.from];
+        if (name && /^Speaker \d+$/.test(inp.value.trim())) { inp.value = name; inp.title = evidence[inp.dataset.from] || ""; found++; }
+      });
+      if (!found) { err.textContent = "Couldn't find any new names in the conversation."; err.hidden = false; }
+    } catch (e) {
+      err.textContent = e.message;
+      err.hidden = false;
+    } finally {
+      guess.disabled = false;
+    }
+  };
+
+  dlg.querySelector("form").onsubmit = async (e) => {
+    if (e.submitter?.value === "cancel") return;
+    e.preventDefault();
+    const names = {};
+    dlg.querySelectorAll("#edit-names input").forEach((inp) => {
+      const v = inp.value.trim();
+      if (v && v !== inp.dataset.from) names[inp.dataset.from] = v;
+    });
+    try {
+      await api(`meetings/${encodeURIComponent(id)}`, { method: "PATCH", body: { names, recording_url: dlg.querySelector("#edit-url").value.trim() } });
+      dlg.close();
+      await load();
+      toast("Saved");
+    } catch (e2) {
+      err.textContent = e2.message;
+      err.hidden = false;
+    }
+  };
+  dlg.showModal();
+}
 
 load();

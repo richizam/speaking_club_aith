@@ -1,4 +1,4 @@
-import { json, error } from "../../lib/http.js";
+import { json, error, cleanUrl } from "../../lib/http.js";
 import { chatJSON } from "../../lib/deepseek.js";
 import { reportPrompt, feedbackPrompt } from "../../lib/prompts.js";
 
@@ -31,11 +31,12 @@ export async function onRequestPost({ request, env }) {
 
   const id = makeId(meta.date);
   await env.DB.prepare(
-    `INSERT INTO meetings (id, date, topic, host, agenda, speakers, transcript, report, feedback)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO meetings (id, date, topic, host, agenda, speakers, transcript, report, feedback, recording_url)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(id, meta.date, meta.topic, meta.host || null, meta.agenda || null,
-      JSON.stringify(speakers), JSON.stringify(turns), JSON.stringify(report), JSON.stringify(feedback))
+      JSON.stringify(speakers), JSON.stringify(turns), JSON.stringify(report), JSON.stringify(feedback),
+      meta.recording_url || null)
     .run();
 
   return json({ id });
@@ -43,8 +44,10 @@ export async function onRequestPost({ request, env }) {
 
 function clean(meta) {
   const s = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
-  return { date: s(meta.date, 10), topic: s(meta.topic, 140), host: s(meta.host, 60), agenda: s(meta.agenda, 2000) };
+  return { date: s(meta.date, 10), topic: s(meta.topic, 140), host: s(meta.host, 60), agenda: s(meta.agenda, 2000),
+    recording_url: cleanUrl(meta.recording_url) };
 }
+
 
 // Readable, unguessable id: 2026-12-05-k3f9q2
 function makeId(date) {
