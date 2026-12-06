@@ -120,12 +120,6 @@ function render() {
       ${m.feedback.group_tip ? `<div class="fact" style="margin-top:14px;background:var(--yellow-t)">${sticker("group", "yellow")}<p><strong>For everyone:</strong> ${esc(m.feedback.group_tip)}</p></div>` : ""}`));
   }
 
-  if (m.isHost && m.transcript?.length) {
-    html.push(`<section class="block"><details class="card"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:14px">${sticker("tape", "blue")}<h2>Transcript</h2></summary>
-      <div style="margin-top:12px">${m.transcript.map((t) => `<div class="turn">${avatar(t.speaker, voice(t.speaker))}<div><span class="turn-who">${esc(t.speaker)}</span><p>${esc(t.text)}</p></div></div>`).join("")}</div>
-    </details></section>`);
-  }
-
   html.push(m.isHost
     ? `<section class="block btn-row"><button class="btn btn-secondary" id="edit">${icon("pencil")}Edit names and link</button><button class="btn btn-plain" id="delete">${icon("trash")}Delete this meeting…</button></section>`
     : `<section class="block"><button class="btn btn-plain" id="host-login">${icon("lock")}Host login</button></section>`);
