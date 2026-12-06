@@ -1,5 +1,5 @@
 import { api, esc, formatDate, toast, searchUrl, askPasscode } from "/js/app.js";
-import { toTelegram, feedbackMessage } from "/js/telegram.js";
+import { feedbackMessage } from "/js/telegram.js";
 import { icon } from "/js/icons.js";
 import { sticker } from "/js/stickers.js";
 import { voiceMap, avatar, TYPE_TONE } from "/js/voices.js";
@@ -99,6 +99,10 @@ function render() {
     html.push(`<section class="block"><div class="fact">${sticker("burst", "pink")}<p><strong>Fun fact:</strong> ${esc(r.fun_fact)}</p></div></section>`);
   }
 
+  if (r.vocabulary?.length >= 4) {
+    html.push(section("card", "pink", "Word quiz", `<div class="card quiz" id="quiz" aria-live="polite"></div>`));
+  }
+
   // ----- Host-only parts -----
   if (m.isHost && m.feedback?.speakers?.length) {
     html.push(section("pencil", "pink", "Personal tips", `
@@ -121,15 +125,63 @@ function render() {
   }
 
   html.push(m.isHost
-    ? `<section class="block btn-row"><button class="btn btn-secondary" id="edit">${icon("pencil")}Edit names and link</button><button class="btn btn-plain" id="delete">${icon("trash")}Delete this meeting…</button></section>`
+    ? `<section class="block btn-row"><button class="btn btn-secondary" id="edit">${icon("pencil")}Edit names and link</button></section>`
     : `<section class="block"><button class="btn btn-plain" id="host-login">${icon("lock")}Host login</button></section>`);
 
   main.innerHTML = html.join("");
   main.removeAttribute("aria-busy");
   document.getElementById("sharebar").hidden = false;
-  document.getElementById("fb-toggle-wrap").hidden = !(m.isHost && m.feedback?.speakers?.length);
 
+  if (r.vocabulary?.length >= 4) startQuiz(r.vocabulary);
   if (params.get("new")) { toast("The notes are ready"); history.replaceState(null, "", `?id=${encodeURIComponent(id)}`); }
+}
+
+// ---------- Word quiz ----------
+// Shows a meaning, you pick the word. Uses this meeting's vocabulary only.
+const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+function startQuiz(vocab) {
+  const box = document.getElementById("quiz");
+  const order = shuffle(vocab);
+  let i = 0;
+  let score = 0;
+
+  function ask() {
+    const q = order[i];
+    const options = shuffle([q, ...shuffle(vocab.filter((v) => v !== q)).slice(0, 3)]);
+    box.innerHTML = `
+      <p class="quiz-count">${i + 1} / ${order.length}</p>
+      <p class="quiz-q">${esc(q.meaning)}</p>
+      <div class="quiz-options">${options.map((o) => `<button class="quiz-opt" data-term="${esc(o.term)}">${esc(o.term)}</button>`).join("")}</div>
+      <div class="quiz-after" hidden></div>`;
+    box.querySelectorAll(".quiz-opt").forEach((b) => (b.onclick = () => answer(b, q)));
+  }
+
+  function answer(btn, q) {
+    const right = btn.dataset.term === q.term;
+    if (right) score++;
+    box.querySelectorAll(".quiz-opt").forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.term === q.term) b.classList.add("right");
+    });
+    if (!right) btn.classList.add("wrong");
+    const after = box.querySelector(".quiz-after");
+    const last = i === order.length - 1;
+    after.innerHTML = `${q.example ? `<p class="word-example">“${esc(q.example)}”</p>` : ""}
+      <button class="btn btn-primary">${last ? "See my score" : "Next"}</button>`;
+    after.hidden = false;
+    after.querySelector("button").onclick = () => { i++; last ? finish() : ask(); };
+    after.querySelector("button").focus({ preventScroll: true });
+  }
+
+  function finish() {
+    box.innerHTML = `
+      <p class="quiz-q">${score} out of ${order.length}</p>
+      <div class="btn-row"><button class="btn btn-primary">Play again</button></div>`;
+    box.querySelector("button").onclick = () => startQuiz(vocab);
+  }
+
+  ask();
 }
 
 // ---------- Actions ----------
@@ -144,8 +196,6 @@ async function copy(text, msg) {
   }
 }
 
-document.getElementById("copy-tg").onclick = () =>
-  copy(toTelegram(m, { url: link(), includeFeedback: document.getElementById("fb-toggle").checked }), "Copied. Paste it into the group chat.");
 document.getElementById("copy-link").onclick = () => copy(link(), "Link copied");
 
 main.addEventListener("click", async (e) => {
@@ -160,15 +210,6 @@ main.addEventListener("click", async (e) => {
     if (await askPasscode()) load();
   }
   if (t.id === "edit") return editMeeting();
-  if (t.id === "delete") {
-    if (!confirm("Delete this meeting for everyone? You can't undo this.")) return;
-    try {
-      await api(`meetings/${encodeURIComponent(id)}`, { method: "DELETE" });
-      location.href = "/";
-    } catch (err) {
-      toast(err.message);
-    }
-  }
 });
 
 // ---------- Edit names and recording link (hosts) ----------
